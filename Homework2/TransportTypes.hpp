@@ -42,7 +42,7 @@ public:
       : Transport(novice, id, name), dailyEnergy_(checkdailyEnergy(dailyEnergy)) {}
   double dailyEnergy() const override { return dailyEnergy_; }
   std::string describe() const override {
-    return "ElectroCar id: " + id() + " name: " + name();
+    return "Ecar id: " + id() + " name: " + name();
   }
 
 private:

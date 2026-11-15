@@ -35,6 +35,19 @@ class Ebike : public Transport, public EnergyConsumer {
  private:
   double dailyEnergy_;
 };
+class Ecar : public Transport, public EnergyConsumer {
+public:
+  Ecar(const std::string& id, int novice, double dailyEnergy,
+        const std::string& name)
+      : Transport(novice, id, name), dailyEnergy_(checkdailyEnergy(dailyEnergy)) {}
+  double dailyEnergy() const override { return dailyEnergy_; }
+  std::string describe() const override {
+    return "ElectroCar id: " + id() + " name: " + name();
+  }
+
+private:
+  double dailyEnergy_;
+};
 class Helmet : public Thing {
  public:
   Helmet(const std::string& id, const std::string& name) : Thing(id, name) {}

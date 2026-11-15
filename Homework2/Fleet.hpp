@@ -84,7 +84,10 @@ public:
                        double dailyEnergy, const std::string& name) {
     f.addTransport(std::make_unique<Ebike>(id, novice, dailyEnergy, name));
   }
-
+  static void AddEcar(Fleet& f, const std::string& id, int novice,
+                       double dailyEnergy, const std::string& name) {
+    f.addTransport(std::make_unique<Ecar>(id, novice, dailyEnergy, name));
+  }
   static void AddHelmet(Fleet& f, const std::string& id, const std::string& name) {
     f.addThing(std::make_unique<Helmet>(id, name));
   }

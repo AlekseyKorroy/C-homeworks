@@ -34,6 +34,13 @@ int main() {
           std::cin >> id >> name >> energy >> novice;
           Adder::AddEbike(fleet, id, novice, energy, name);
 
+        } else if (kind == "ecar") {
+          std::string id, name;
+          double energy;
+          int novice;
+          std::cin >> id >> name >> energy >> novice;
+          Adder::AddEcar(fleet, id, novice, energy, name);
+
         } else if (kind == "helmet") {
           std::string id, name;
           std::cin >> id >> name;

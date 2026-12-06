@@ -1,0 +1,26 @@
+#pragma once
+#include "Errors.hpp"
+#include "IdClass.hpp"
+#include <random>
+class Bank_account {
+ public:
+  explicit Bank_account(const AccountId& id, const int balance = 0) : id_(id), balance_(balance) {
+    if (balance < 0) throw InvalidAmountError("error: negative initial balance");
+  }
+
+  AccountId id() const noexcept { return id_; }
+  int balance() const noexcept { return balance_; }
+  void deposit(const int sum) {
+    if (sum <= 0) throw InvalidAmountError("error: deposit sum must be positive");
+    balance_ += sum;
+  }
+
+  void withdraw(const int sum) {
+    if (sum <= 0) throw InvalidAmountError("error: withdraw sum must be positive");
+    if (sum > balance_) throw InsufficientFundsError("error: insufficient funds");
+    balance_ -= sum;
+  }
+ private:
+  AccountId id_;
+  int balance_;
+};

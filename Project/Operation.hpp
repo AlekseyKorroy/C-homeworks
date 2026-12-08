@@ -4,12 +4,8 @@
 #include "Bank_account.hpp"
 #include "Errors.hpp"
 #include "IdClass.hpp"
-struct OperationRecord {
-  enum class Kind { Deposit, Withdraw, Transfer } kind = Kind::Deposit;
-  int amount = 0;
-  AccountId from_id{-1};
-  AccountId to_id{-1};
-};
+#include "Operation_record.hpp"
+
 class Operation {
  public:
   virtual ~Operation() = default;
@@ -56,8 +52,8 @@ class WithdrawOperation final : public Operation {
 
 class TransferOperation final : public Operation {
  public:
-  TransferOperation(Bank_account& from, Bank_account& to, const int amount)
-      : from_(from), to_(to), amount_(amount) {
+  TransferOperation(Bank_account& from, Bank_account& to, int amount)
+      : from_(from), to_(to), amount_(amount), Operation() {
     if (amount <= 0) throw InvalidAmountError("error: amount must be positive");
     if (from.id() == to.id())
       throw InvalidAmountError("error: cannot transfer to same account");

@@ -28,6 +28,16 @@ public:
   explicit InvalidIdRangeError(const std::string& msg)
       : BankError(msg) {}
 };
+class AccountNotFoundError final: public BankError {
+public:
+  explicit AccountNotFoundError(const std::string& msg)
+      : BankError(msg) {}
+};
+class ClientNotFoundError final: public BankError {
+public:
+  explicit ClientNotFoundError(const std::string& msg)
+      : BankError(msg) {}
+};
 
 
 

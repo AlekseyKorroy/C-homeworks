@@ -20,7 +20,6 @@ public:
                     accounts_.end());
   }
   const std::vector<AccountId>& accounts() const noexcept { return accounts_; }
-
 private:
   ClientId id_;
   std::string name_;

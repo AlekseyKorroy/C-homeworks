@@ -1,7 +1,9 @@
 #pragma once
+#include <random>
+
 #include "Errors.hpp"
 #include "IdClass.hpp"
-#include <random>
+#include "Operation_record.hpp"
 class Bank_account {
  public:
   explicit Bank_account(const AccountId& id, const int balance = 0) : id_(id), balance_(balance) {
@@ -20,7 +22,11 @@ class Bank_account {
     if (sum > balance_) throw InsufficientFundsError("error: insufficient funds");
     balance_ -= sum;
   }
+  void record_operation(const OperationRecord& record) {
+    history.push_back(record);
+  }
  private:
   AccountId id_;
   int balance_;
+  std::vector<OperationRecord> history;
 };

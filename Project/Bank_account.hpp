@@ -25,6 +25,12 @@ class Bank_account {
   void record_operation(const OperationRecord& record) {
     history.push_back(record);
   }
+  void accrue_interest(int rate) {
+    if (rate<0) {
+      throw InvalidIdRangeError("Rate can't be negative");
+    }
+    balance_+=balance_*rate/100;
+  }
  private:
   AccountId id_;
   int balance_;

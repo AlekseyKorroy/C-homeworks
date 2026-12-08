@@ -63,6 +63,9 @@ class Bank final {
     }
     return *clients_[id].get();
   }
+  void accrue_interest(const AccountId& from, int rate) {
+    get_account(from).accrue_interest(rate);
+  }
  private:
   std::map<AccountId, std::unique_ptr<Bank_account>> accounts_;
   std::map<ClientId, std::unique_ptr<Client>> clients_;

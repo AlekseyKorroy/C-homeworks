@@ -19,6 +19,12 @@ public:
     accounts_.erase(std::remove(accounts_.begin(), accounts_.end(), aid),
                     accounts_.end());
   }
+  AccountId get_account_id(int index) const {
+    if (index>=accounts_.size()||index<0) {
+      throw AccountNotFoundError("No account with index " + std::to_string(index));
+    }
+    return accounts_[index];
+  }
   const std::vector<AccountId>& accounts() const noexcept { return accounts_; }
 private:
   ClientId id_;

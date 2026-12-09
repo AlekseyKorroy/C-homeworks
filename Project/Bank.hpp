@@ -5,7 +5,6 @@
 #include "Bank_account.hpp"
 #include "Client.hpp"
 #include "Operation.hpp"
-#include "Outputer.hpp"
 class Bank final {
  public:
   Bank() : generator_(1, 1e18, 52) {}
@@ -14,9 +13,9 @@ class Bank final {
       throw CreatingClientError("Client with name " + name + " already exists");
     }
     ClientId id = generator_.generate_client_id();
-    Client c = Client(id, name);
+    while (clients_.count(id)) id = generator_.generate_client_id();
+    clients_.emplace(id, std::make_unique<Client>(id, name));
     ids_.emplace(name, id);
-    clients_[id] = std::make_unique<Client>(c);
     open_account(id, initial);
   }
   void transfer(const AccountId& from, const AccountId& to, int amount) {
@@ -40,11 +39,11 @@ class Bank final {
   void accrue_interest(const AccountId& from, int rate) {
     get_account(from).accrue_interest(rate);
   }
-  std::vector<AccountId> get_accounts(const std::string& name) {
-    return get_client(get_ClientId(name)).accounts();
+  std::vector<AccountId> get_accounts(const std::string& name) const {
+    return get_client(get_client_id(name)).accounts();
   }
   std::vector<AccountInformation> get_accounts_information(
-      const std::string& name) {
+      const std::string& name) const {
     auto accounts = get_accounts(name);
     std::vector<AccountInformation> information;
     information.reserve(accounts.size());
@@ -55,8 +54,9 @@ class Bank final {
                    });
     return information;
   }
-  std::vector<OperationRecord> get_client_history(const std::string& name) {
-    auto client = get_client(name);
+  std::vector<OperationRecord> get_client_history(
+      const std::string& name) const {
+    const Client& client = get_client(name);
     std::vector<OperationRecord> history;
     for (auto id : client.accounts()) {
       auto account_history = get_account_history(id);
@@ -65,15 +65,19 @@ class Bank final {
     }
     return history;
   }
-  std::vector<OperationRecord> get_account_history(const AccountId& id) {
+  std::vector<OperationRecord> get_account_history(const AccountId& id) const {
     return get_account(id).history();
   }
   AccountId open_account(const std::string& name, int initial) {
-    return open_account(get_ClientId(name), initial);
+    return open_account(get_client_id(name), initial);
   }
-  AccountId get_account_id(const std::string& name, int index) {
+  AccountId get_account_id(const std::string& name, int index) const {
     return get_client(name).get_account_id(index);
   }
+  AccountId get_main_account_id(const std::string& name) const {
+    return get_client(name).get_main_account_id();
+  }
+
  private:
   std::map<AccountId, std::unique_ptr<Bank_account>> accounts_;
   std::map<ClientId, std::unique_ptr<Client>> clients_;
@@ -82,38 +86,38 @@ class Bank final {
   AccountId open_account(const ClientId& cid, int initial) {
     Client& c = get_client(cid);
     AccountId aid = generator_.generate_account_id();
+    while (accounts_.count(aid)) aid = generator_.generate_account_id();
     accounts_.emplace(aid, std::make_unique<Bank_account>(aid, initial));
     c.add_account(aid);
     return aid;
   }
   static void make_operation(std::unique_ptr<Operation> operation,
-                           const std::vector<Bank_account*>& where) {
+                             const std::vector<Bank_account*>& where) {
     operation->execute();
     OperationRecord record = operation->to_record();
-    for (Bank_account* account : where)
-      account->record_operation(record);
+    for (Bank_account* account : where) account->record_operation(record);
   }
-  Client& get_client(const ClientId& id) {
-    if (clients_.find(id) == clients_.end()) {
+  Client& get_client(const ClientId& id) const {
+    auto it = clients_.find(id);
+    if (it == clients_.end()) {
       throw ClientNotFoundError("Client with this id not found");
     }
-    return *clients_[id].get();
+    return *it->second;
   }
-  Bank_account& get_account(const AccountId& aid) {
+  Bank_account& get_account(const AccountId& aid) const {
     auto it = accounts_.find(aid);
     if (it == accounts_.end())
       throw AccountNotFoundError("no account with id " +
                                  std::to_string(aid.id()));
     return *it->second;
   }
-  Client& get_client(const std::string& name) {
-    return get_client(get_ClientId(name));
+  Client& get_client(const std::string& name) const {
+    return get_client(get_client_id(name));
   }
-  ClientId get_ClientId(const std::string& name) {
+  ClientId get_client_id(const std::string& name) const {
     auto it = ids_.find(name);
     if (it == ids_.end()) {
-      throw CreatingClientError("Client with name " + name +
-                                " does not exists");
+      throw ClientNotFoundError("Client with name " + name + " not found");
     }
     return it->second;
   }

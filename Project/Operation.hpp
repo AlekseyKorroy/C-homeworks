@@ -53,7 +53,7 @@ class WithdrawOperation final : public Operation {
 class TransferOperation final : public Operation {
  public:
   TransferOperation(Bank_account& from, Bank_account& to, int amount)
-      : from_(from), to_(to), amount_(amount), Operation() {
+      : from_(from), to_(to), amount_(amount) {
     if (amount <= 0) throw InvalidAmountError("error: amount must be positive");
     if (from.id() == to.id())
       throw InvalidAmountError("error: cannot transfer to same account");

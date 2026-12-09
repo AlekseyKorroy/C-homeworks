@@ -1,5 +1,6 @@
 #pragma once
 #include <random>
+#include <vector>
 
 #include "Errors.hpp"
 #include "IdClass.hpp"
@@ -40,14 +41,13 @@ class Bank_account {
   }
   void accrue_interest(int rate) {
     if (rate < 0) {
-      throw InvalidIdRangeError("Rate can't be negative");
+      throw InvalidRateError("Rate can't be negative");
     }
-    balance_ += balance_ * rate / 100;
+    balance_ += static_cast<long long>(balance_) * rate / 100;
   }
   const std::vector<OperationRecord>& history() const { return history_; }
-  AccountInformation information() const {
-    return {id_, balance_};
-  }
+  AccountInformation information() const { return {id_, balance_}; }
+
  private:
   AccountId id_;
   int balance_;

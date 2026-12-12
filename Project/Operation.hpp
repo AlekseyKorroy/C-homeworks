@@ -13,33 +13,56 @@ class Operation {
   virtual OperationRecord to_record() const = 0;
 };
 
-class DepositOperation final : public Operation {
+// class DepositOperation final : public Operation {
+//  public:
+//   DepositOperation(Bank_account& account, int amount)
+//       : account_(account), amount_(amount) {
+//     if (amount <= 0) throw InvalidAmountError("amount must be positive");
+//   }
+//   void execute() override { account_.deposit(amount_); }
+//
+//   OperationRecord to_record() const override {
+//     return {OperationRecord::Kind::Deposit, amount_, account_.id(),
+//             AccountId(-1)};
+//   }
+//
+//  private:
+//   Bank_account& account_;
+//   int amount_;
+// };
+// class WithdrawOperation final : public Operation {
+//  public:
+//   WithdrawOperation(Bank_account& account, const int amount)
+//       : account_(account), amount_(amount) {
+//     if (amount <= 0) throw InvalidAmountError("amount must be positive");
+//   }
+//
+//   void execute() override { account_.withdraw(amount_); }
+//
+//   OperationRecord to_record() const override {
+//     return {OperationRecord::Kind::Withdraw, amount_, account_.id(),
+//             AccountId(-1)};
+//   }
+//
+//  private:
+//   Bank_account& account_;
+//   int amount_;
+// };
+template <bool type>
+class SingleOperation final : public Operation {
  public:
-  DepositOperation(Bank_account& account, int amount)
+  SingleOperation(Bank_account& account, const int amount)
       : account_(account), amount_(amount) {
     if (amount <= 0) throw InvalidAmountError("amount must be positive");
   }
-  void execute() override { account_.deposit(amount_); }
 
-  OperationRecord to_record() const override {
-    return {OperationRecord::Kind::Deposit, amount_, account_.id(),
-            AccountId(-1)};
+  void execute() override {
+    if (type) {
+      account_.deposit(amount_);
+    } else {
+      account_.withdraw(amount_);
+    }
   }
-
- private:
-  Bank_account& account_;
-  int amount_;
-};
-
-class WithdrawOperation final : public Operation {
- public:
-  WithdrawOperation(Bank_account& account, const int amount)
-      : account_(account), amount_(amount) {
-    if (amount <= 0) throw InvalidAmountError("amount must be positive");
-  }
-
-  void execute() override { account_.withdraw(amount_); }
-
   OperationRecord to_record() const override {
     return {OperationRecord::Kind::Withdraw, amount_, account_.id(),
             AccountId(-1)};
@@ -49,7 +72,8 @@ class WithdrawOperation final : public Operation {
   Bank_account& account_;
   int amount_;
 };
-
+using DepositOperation = SingleOperation<true>;
+using WithdrawOperation = SingleOperation<false>;
 class TransferOperation final : public Operation {
  public:
   TransferOperation(Bank_account& from, Bank_account& to, int amount)

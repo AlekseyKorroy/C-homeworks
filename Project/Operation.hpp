@@ -57,15 +57,20 @@ class SingleOperation final : public Operation {
   }
 
   void execute() override {
-    if (type) {
+    if constexpr (type) {
       account_.deposit(amount_);
     } else {
       account_.withdraw(amount_);
     }
   }
   OperationRecord to_record() const override {
-    return {OperationRecord::Kind::Withdraw, amount_, account_.id(),
-            AccountId(-1)};
+    if constexpr (type) {
+      return {OperationRecord::Kind::Deposit, amount_, account_.id(),
+              AccountId(-1)};
+    } else {
+      return {OperationRecord::Kind::Withdraw, amount_, account_.id(),
+              AccountId(-1)};
+    }
   }
 
  private:

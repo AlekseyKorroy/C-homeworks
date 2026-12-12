@@ -61,4 +61,14 @@ class UI {
     AccountId id = Outputer::choose_account(name, accounts);
     bank.accrue_interest(id, rate);
   }
+  void get_client_information(const std::string& name) const {
+    std::vector<AccountInformation> accounts =
+        bank.get_accounts_information(name);
+    int balance = bank.get_client_balance(name);
+    Outputer::output_client_information(name, balance, accounts);
+  }
+  void get_client_balance(const std::string& name) const {
+    int balance = bank.get_client_balance(name);
+    Outputer::output_client_balance(name, balance);
+  }
 };

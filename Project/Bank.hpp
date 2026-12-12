@@ -77,7 +77,13 @@ class Bank final {
   AccountId get_main_account_id(const std::string& name) const {
     return get_client(name).get_main_account_id();
   }
-
+  int get_client_balance(const std::string& name) const {
+    int balance = 0;
+    for (auto account: get_accounts_information(name)) {
+      balance+=account.balance;
+    }
+    return balance;
+  }
  private:
   std::map<AccountId, std::unique_ptr<Bank_account>> accounts_;
   std::map<ClientId, std::unique_ptr<Client>> clients_;

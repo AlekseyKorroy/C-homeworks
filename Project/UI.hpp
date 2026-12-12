@@ -18,18 +18,30 @@ class UI {
     Outputer::account_opened(name, aid);
   }
   void deposit_money(const std::string& from, int amount) {
-    std::vector<AccountInformation> accounts =
-        bank.get_accounts_information(from);
-    AccountId from_id = Outputer::choose_account(from, accounts);
-    bank.deposit(from_id, amount);
-    Outputer::operation_made();
+    single_operation_money<true>(from, amount);
   }
   void withdraw_money(const std::string& from, int amount) {
+    single_operation_money<false>(from, amount);
+  }
+  // void deposit_money(const std::string& from, int amount) {
+  //   std::vector<AccountInformation> accounts =
+  //       bank.get_accounts_information(from);
+  //   AccountId from_id = Outputer::choose_account(from, accounts);
+  //   bank.deposit(from_id, amount);
+  //   Outputer::operation_made();
+  // }
+  // void withdraw_money(const std::string& from, int amount) {
+  //   std::vector<AccountInformation> accounts =
+  //       bank.get_accounts_information(from);
+  //   AccountId from_id = Outputer::choose_account(from, accounts);
+  //   bank.withdraw(from_id, amount);
+  //   Outputer::operation_made();
+  // }
+  void accrue_interest(const std::string& name, int rate) {
     std::vector<AccountInformation> accounts =
-        bank.get_accounts_information(from);
-    AccountId from_id = Outputer::choose_account(from, accounts);
-    bank.withdraw(from_id, amount);
-    Outputer::operation_made();
+        bank.get_accounts_information(name);
+    AccountId id = Outputer::choose_account(name, accounts);
+    bank.accrue_interest(id, rate);
   }
   void transfer_to_other(const std::string& from, const std::string& to,
                          int amount) {
@@ -55,12 +67,6 @@ class UI {
   void get_client_history(const std::string& name) const {
     Outputer::output_history(bank.get_client_history(name));
   }
-  void accrue_interest(const std::string& name, int rate) {
-    std::vector<AccountInformation> accounts =
-        bank.get_accounts_information(name);
-    AccountId id = Outputer::choose_account(name, accounts);
-    bank.accrue_interest(id, rate);
-  }
   void get_client_information(const std::string& name) const {
     std::vector<AccountInformation> accounts =
         bank.get_accounts_information(name);
@@ -70,5 +76,19 @@ class UI {
   void get_client_balance(const std::string& name) const {
     int balance = bank.get_client_balance(name);
     Outputer::output_client_balance(name, balance);
+  }
+
+ private:
+  template <bool type>
+  void single_operation_money(const std::string& from, int amount) {
+    std::vector<AccountInformation> accounts =
+        bank.get_accounts_information(from);
+    AccountId from_id = Outputer::choose_account(from, accounts);
+    if constexpr (type) {
+      bank.deposit(from_id, amount);
+    } else {
+      bank.withdraw(from_id, amount);
+    }
+    Outputer::operation_made();
   }
 };

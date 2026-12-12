@@ -27,7 +27,7 @@ class Outputer {
       std::cout << "Automatically selected the only account.\n";
       return vector[0].id;
     }
-    std::cout << "Choose account number (1-" << vector.size() << "): ";
+    std::cout << "Choose account number (1-" << vector.size() << "): \n";
     std::string in;
     std::cin >> in;
     int idx = 0;
@@ -61,7 +61,7 @@ class Outputer {
           "Client " + name + " needs at least 2 accounts for this transfer");
     }
     output_accounts_information(name, vector);
-    std::cout << "Choose source account number (1-" << vector.size() << "): ";
+    std::cout << "Choose source account number (1-" << vector.size() << "): \n";
     std::string in;
     std::cin >> in;
     int first = 0;
@@ -74,7 +74,7 @@ class Outputer {
       throw AccountNotFoundError("Account number out of range");
     }
     std::cout << "Choose destination account number (1-" << vector.size()
-              << "): ";
+              << "): \n";
     int second = 0;
     std::cin >> in;
     try {

@@ -118,6 +118,8 @@ int main() {
       }
     } catch (const BankError& e) {
       std::cout << "Error: " << e.what() << '\n';
+    } catch (const std::exception& e) {
+      std::cout << "unknown error: " << e.what() << "\n";
     }
   }
   return 0;

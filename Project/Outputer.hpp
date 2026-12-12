@@ -18,7 +18,7 @@ class Outputer {
   }
   static AccountId choose_account(
       const std::string& name, const std::vector<AccountInformation>& vector) {
-    if (vector.size() == 0) {
+    if (vector.empty()) {
       throw AccountNotFoundError(
           "Client " + name + " needs at least 1 account for this operation");
     }

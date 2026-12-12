@@ -26,16 +26,23 @@ class Bank final {
         std::make_unique<TransferOperation>(from_account, to_account, amount),
         {&to_account, &from_account});
   }
+
   void deposit(const AccountId& from, int amount) {
-    Bank_account& from_account = get_account(from);
-    make_operation(std::make_unique<DepositOperation>(from_account, amount),
-                   {&from_account});
+    single_operation<DepositOperation>(from, amount);
   }
   void withdraw(const AccountId& from, int amount) {
-    Bank_account& from_account = get_account(from);
-    make_operation(std::make_unique<WithdrawOperation>(from_account, amount),
-                   {&from_account});
+    single_operation<WithdrawOperation>(from, amount);
   }
+  // void deposit(const AccountId& from, int amount) {
+  //   Bank_account& from_account = get_account(from);
+  //   make_operation(std::make_unique<DepositOperation>(from_account, amount),
+  //                  {&from_account});
+  // }
+  // void withdraw(const AccountId& from, int amount) {
+  //   Bank_account& from_account = get_account(from);
+  //   make_operation(std::make_unique<WithdrawOperation>(from_account, amount),
+  //                  {&from_account});
+  // }
   void accrue_interest(const AccountId& from, int rate) {
     get_account(from).accrue_interest(rate);
   }
@@ -79,11 +86,12 @@ class Bank final {
   }
   int get_client_balance(const std::string& name) const {
     int balance = 0;
-    for (auto account: get_accounts_information(name)) {
-      balance+=account.balance;
+    for (auto account : get_accounts_information(name)) {
+      balance += account.balance;
     }
     return balance;
   }
+
  private:
   std::map<AccountId, std::unique_ptr<Bank_account>> accounts_;
   std::map<ClientId, std::unique_ptr<Client>> clients_;
@@ -102,6 +110,13 @@ class Bank final {
     operation->execute();
     OperationRecord record = operation->to_record();
     for (Bank_account* account : where) account->record_operation(record);
+  }
+  template <class Op>
+  void single_operation(const AccountId& from, int amount) {
+    static_assert(std::is_base_of_v<Operation, Op>,
+                  "Op must derive from Operation");
+    Bank_account& from_account = get_account(from);
+    make_operation(std::make_unique<Op>(from_account, amount), {&from_account});
   }
   Client& get_client(const ClientId& id) const {
     auto it = clients_.find(id);

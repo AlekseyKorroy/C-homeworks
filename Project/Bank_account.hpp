@@ -11,29 +11,29 @@ struct AccountInformation {
 };
 inline std::ostream& operator<<(std::ostream& os,
                                 const AccountInformation& inf) {
-  return os << "id: " << inf.id << "balance: " << inf.balance;
+  return os << "id: " << inf.id << " balance: " << inf.balance;
 }
 class Bank_account {
  public:
   explicit Bank_account(const AccountId& id, const int balance = 0)
       : id_(id), balance_(balance) {
     if (balance < 0)
-      throw InvalidAmountError("error: negative initial balance");
+      throw InvalidAmountError("negative initial balance");
   }
 
   AccountId id() const noexcept { return id_; }
   int balance() const noexcept { return balance_; }
   void deposit(const int sum) {
     if (sum <= 0)
-      throw InvalidAmountError("error: deposit sum must be positive");
+      throw InvalidAmountError("deposit sum must be positive");
     balance_ += sum;
   }
 
   void withdraw(const int sum) {
     if (sum <= 0)
-      throw InvalidAmountError("error: withdraw sum must be positive");
+      throw InvalidAmountError("withdraw sum must be positive");
     if (sum > balance_)
-      throw InsufficientFundsError("error: insufficient funds");
+      throw InsufficientFundsError("insufficient funds");
     balance_ -= sum;
   }
   void record_operation(const OperationRecord& record) {

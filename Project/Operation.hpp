@@ -17,7 +17,7 @@ class DepositOperation final : public Operation {
  public:
   DepositOperation(Bank_account& account, int amount)
       : account_(account), amount_(amount) {
-    if (amount <= 0) throw InvalidAmountError("error: amount must be positive");
+    if (amount <= 0) throw InvalidAmountError("amount must be positive");
   }
   void execute() override { account_.deposit(amount_); }
 
@@ -35,7 +35,7 @@ class WithdrawOperation final : public Operation {
  public:
   WithdrawOperation(Bank_account& account, const int amount)
       : account_(account), amount_(amount) {
-    if (amount <= 0) throw InvalidAmountError("error: amount must be positive");
+    if (amount <= 0) throw InvalidAmountError("amount must be positive");
   }
 
   void execute() override { account_.withdraw(amount_); }
@@ -54,9 +54,9 @@ class TransferOperation final : public Operation {
  public:
   TransferOperation(Bank_account& from, Bank_account& to, int amount)
       : from_(from), to_(to), amount_(amount) {
-    if (amount <= 0) throw InvalidAmountError("error: amount must be positive");
+    if (amount <= 0) throw InvalidAmountError("amount must be positive");
     if (from.id() == to.id())
-      throw InvalidAmountError("error: cannot transfer to same account");
+      throw InvalidAmountError("cannot transfer to same account");
   }
 
   void execute() override {

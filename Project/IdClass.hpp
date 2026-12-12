@@ -31,7 +31,7 @@ class Id_Generator {
   Id_Generator(long long min_id, long long max_id, int seed)
       : gen_(seed), dist_(min_id, max_id) {
     if (min_id > max_id)
-      throw InvalidIdRangeError("error: id range must be not empty");
+      throw InvalidIdRangeError("id range must be not empty");
   }
   AccountId generate_account_id() noexcept { return AccountId(dist_(gen_)); }
   ClientId generate_client_id() noexcept { return ClientId(dist_(gen_)); }
